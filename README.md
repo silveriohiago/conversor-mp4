@@ -52,3 +52,17 @@ Veja `.env.example`: `PORT`, `YTDLP_PATH` e `YTDLP_COOKIES_FILE` (opcional).
 - A busca de relacionados usa hashtags/palavras do título e descrição do vídeo do Facebook contra páginas de hashtag do Instagram; pode voltar vazia.
 - A porcentagem é uma estimativa heurística, não prova de que é o mesmo vídeo.
 - Use apenas com vídeos que você tem direito de baixar/reutilizar, respeitando direitos autorais e os termos das plataformas.
+
+## Frontend GitHub Pages + API GCP via Cloudflare (grátis, sem domínio)
+
+- Frontend: https://silveriohiago.github.io/conversor-mp4/ (workflow `.github/workflows/pages.yml`, build `VITE_BASE=/conversor-mp4/`)
+- Backend REST: GCP `http://34.55.82.56:3001` (`POST /api/download`, `POST /api/related`, `GET /health`)
+- Mixed content: Pages é HTTPS e não chama HTTP. Ponte HTTPS grátis = Cloudflare Worker
+  `cloudflare/worker.js` em `https://conversor-mp4-api.<subdominio>.workers.dev` (sem domínio pago),
+  proxy p/ o GCP com CORS p/ `https://silveriohiago.github.io`.
+  Deploy: conectar Cloudflare, `npx wrangler deploy` em `cloudflare/`, depois criar a variável
+  `VITE_API_URL` do repo (Settings > Secrets and variables > Actions > Variables) com a URL do Worker
+  e rodar o workflow Pages de novo.
+- Alternativa sem conta: Quick Tunnel na VM (`deploy/cloudflared-quick.service`),
+  URL `*.trycloudflare.com` muda a cada restart.
+- Limite honesto: proxy Cloudflare grátis pode cortar download que passar de ~100s.

@@ -11,6 +11,19 @@ const app = express();
 const port = process.env.PORT || 3001;
 const ytdlp = process.env.YTDLP_PATH || 'yt-dlp';
 app.use(express.json({ limit: '64kb' }));
+// CORS: frontend GitHub Pages (outra origem) chama esta API via Cloudflare Worker/Tunnel.
+const corsOrigins = (process.env.CORS_ORIGINS || 'https://silveriohiago.github.io').split(',').map(s=>s.trim());
+app.use((req,res,next)=>{
+  if (corsOrigins.includes(req.headers.origin)) {
+    res.set('Access-Control-Allow-Origin', req.headers.origin);
+    res.set('Access-Control-Allow-Methods','GET,POST,OPTIONS');
+    res.set('Access-Control-Allow-Headers','Content-Type');
+    res.set('Access-Control-Expose-Headers','Content-Disposition');
+  }
+  if (req.method==='OPTIONS') return res.sendStatus(204);
+  next();
+});
+app.get('/health', (_req,res)=>res.json({ok:true}));
 
 function cookieArgs() {
   return process.env.YTDLP_COOKIES_FILE ? ['--cookies', process.env.YTDLP_COOKIES_FILE] : [];

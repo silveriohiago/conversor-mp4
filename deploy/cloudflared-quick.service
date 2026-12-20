@@ -1,0 +1,19 @@
+# Alternativa sem conta/domínio: Cloudflare Quick Tunnel na VM GCP.
+# URL https://<aleatorio>.trycloudflare.com MUDA a cada restart do serviço;
+# depois de subir, pegar a URL em `journalctl -u cloudflared-quick` e
+# atualizar a variável VITE_API_URL do repo + rodar o workflow Pages.
+# Preferível: Worker workers.dev (cloudflare/worker.js), URL estável.
+# Instalar na VM: baixar cloudflared, copiar p/ /etc/systemd/system/,
+# systemctl daemon-reload && systemctl enable --now cloudflared-quick
+[Unit]
+Description=Cloudflare Quick Tunnel conversor-mp4
+After=network-online.target conversor-mp4.service
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/local/bin/cloudflared tunnel --no-autoupdate --url http://localhost:3001
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

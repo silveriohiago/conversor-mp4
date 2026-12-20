@@ -1,6 +1,8 @@
 
 import { useState } from 'react';
 
+const API = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+
 export default function App() {
   const [url, setUrl] = useState('');
   const [busy, setBusy] = useState('');
@@ -10,7 +12,7 @@ export default function App() {
   async function download() {
     setBusy('download'); setError('');
     try {
-      const res = await fetch('/api/download', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({url}) });
+      const res = await fetch(`${API}/api/download`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({url}) });
       if (!res.ok) throw new Error((await res.json().catch(()=>({}))).error || 'Falha no download');
       const blob = await res.blob();
       const a = document.createElement('a');
@@ -22,7 +24,7 @@ export default function App() {
   async function searchRelated() {
     setBusy('related'); setError(''); setRelated(null);
     try {
-      const res = await fetch('/api/related', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({url}) });
+      const res = await fetch(`${API}/api/related`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({url}) });
       const data = await res.json().catch(()=>({}));
       if (!res.ok) throw new Error(data.error || 'Falha na pesquisa');
       setRelated(data);
